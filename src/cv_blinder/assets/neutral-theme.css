@@ -1,0 +1,35 @@
+/* Neutral -> the blind CV's semantic roles.
+ *
+ * `neutral-tokens.css` holds the values; this file says which of them plays which part
+ * in the document. Every value is a var() reference, so editing a token recolours the
+ * whole document.
+ *
+ * The spacing steps are the document's own: --cv-s-2 is the tight gap inside a block,
+ * -3 the gap between blocks, -4 the chrome padding, -5 the gap between sections, -6
+ * the divider's breathing room.
+ */
+:root {
+  --cv-font-sans:      var(--n-font-sans);
+
+  --cv-paper:          var(--n-white);
+  --cv-ink:            var(--n-grey-700);
+  --cv-ink-subtle:     var(--n-grey-500);
+  --cv-heading:        var(--n-grey-900);
+
+  /* The accent carries the role line under the name, the rules and the list markers. */
+  --cv-accent:         var(--n-accent);
+  --cv-rule:           var(--n-grey-300);
+  --cv-marker:         var(--n-accent);
+
+  --cv-tracking-caps:  var(--n-tracking-caps);
+
+  --cv-s-2:            var(--n-s-2);
+  --cv-s-3:            var(--n-s-3);
+  --cv-s-4:            var(--n-s-4);
+  --cv-s-5:            var(--n-s-5);
+  --cv-s-6:            var(--n-s-6);
+
+  /* A small square mark, printed at half strength so the footer stays quiet. */
+  --cv-logo-height:    14pt;
+  --cv-logo-opacity:   0.5;
+}

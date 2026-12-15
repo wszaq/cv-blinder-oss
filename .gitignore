@@ -1,0 +1,15 @@
+# Real CVs and anything printed from them are personal data. Never commit them.
+samples/
+inbox/
+drafts/
+releases/
+output/
+tmp/
+*.blind.json
+*.slide.json
+
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store

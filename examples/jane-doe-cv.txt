@@ -1,0 +1,31 @@
+Jane Doe
+Head of Data Platforms
+
+Email: jane.doe@example.com
+Phone: +44 20 7946 0000
+LinkedIn: https://www.linkedin.com/in/jane-doe-example
+
+Summary
+I lead data platform programmes for regulated industries. I build teams that ship
+reliable pipelines and explain trade-offs to executives in plain language.
+
+Experience
+
+Head of Data Platforms | Northwind Analytics | Mar 2021 – Present
+Own the data platform roadmap and a team of twelve engineers. Cut report latency from
+hours to minutes by moving batch jobs to a streaming design.
+
+Senior Data Engineer | Wrocławska Spółka Danych | Jun 2016 – Feb 2021
+Built the ingestion layer for 40 source systems and introduced data-quality checks.
+
+Education
+
+MSc Computer Science, Example University, 2015
+
+Skills
+
+Python, SQL, Kafka, data governance, stakeholder management
+
+Languages
+
+English (fluent), Polish (native)

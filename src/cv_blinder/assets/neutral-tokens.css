@@ -1,0 +1,23 @@
+/* Neutral design tokens: greyscale plus one restrained accent.
+ *
+ * Hand-written for this project and free to edit. The face is Mulish (SIL OFL 1.1,
+ * bundled in fonts/); its latin-ext subset is what keeps Polish and other Central
+ * European diacritics in one face.
+ */
+:root {
+  --n-white:          #FFFFFF;
+  --n-grey-900:       #141821;
+  --n-grey-700:       #3F4551;
+  --n-grey-500:       #6B7280;
+  --n-grey-300:       #C9CDD4;
+  --n-accent:         #1F5F8B;     /* one muted blue; AA on white */
+
+  --n-font-sans:      "Mulish", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --n-tracking-caps:  0.08em;
+
+  --n-s-2:            8px;
+  --n-s-3:            12px;
+  --n-s-4:            16px;
+  --n-s-5:            20px;
+  --n-s-6:            24px;
+}

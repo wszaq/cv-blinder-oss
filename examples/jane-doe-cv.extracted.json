@@ -1,0 +1,41 @@
+{
+  "candidate": {
+    "first_name": "Jane",
+    "last_name": "Doe",
+    "source_headline": "Head of Data Platforms"
+  },
+  "genre": "cv",
+  "sections": [
+    {
+      "type": "about",
+      "label": "ABOUT:",
+      "text": "I lead data platform programmes for regulated industries. I build teams that ship reliable pipelines and explain trade-offs to executives in plain language."
+    },
+    {
+      "type": "skills_inline",
+      "label": "SKILLS:",
+      "items": ["Python", "SQL", "Kafka", "Data governance", "Stakeholder management"]
+    },
+    {
+      "type": "experience",
+      "label": "CAREER SUMMARY",
+      "source_label": "Experience",
+      "roles": [
+        {
+          "title": "Head of Data Platforms",
+          "employer": "Northwind Analytics",
+          "start": "Mar 2021",
+          "end": "Present",
+          "summary": "Own the data platform roadmap and a team of twelve engineers. Cut report latency from hours to minutes by moving batch jobs to a streaming design."
+        },
+        {
+          "title": "Senior Data Engineer",
+          "employer": "Wrocławska Spółka Danych",
+          "start": "Jun 2016",
+          "end": "Feb 2021",
+          "summary": "Built the ingestion layer for 40 source systems and introduced data-quality checks."
+        }
+      ]
+    }
+  ]
+}

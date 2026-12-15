@@ -1,0 +1,118 @@
+{#
+  One macro per section shape. `render` dispatches on section.type; an
+  unrecognised type still reaches `_list`, so a GENERIC passthrough section is
+  drawn like any other rather than disappearing.
+#}
+
+{%- macro render(s) -%}
+<section>
+{%- if s.type in ("skills_inline", "methodologies") -%}
+  {{ _inline(s) }}
+{%- elif s.type in ("fact_block", "skills_detailed") -%}
+  {{ _pairs(s) }}
+{%- elif s.type == "about" -%}
+  {{ _about(s) }}
+{%- elif s.type == "experience" -%}
+  {{ _experience(s) }}
+{%- else -%}
+  {{ _list(s) }}
+{%- endif -%}
+</section>
+{%- endmacro -%}
+
+
+{%- macro _heading(s) -%}
+{%- if s.label %}<h2>{{ s.label }}</h2>{% endif -%}
+{%- endmacro -%}
+
+
+{#- "SKILLS : Azure | Data Governance | ..." — heading and run share a line. -#}
+{%- macro _inline(s) -%}
+{%- if s.label %}<h2 class="inline">{{ s.label }} :</h2>{% endif -%}
+<span>{{ s.items | join(" | ") }}{{ s.text or "" }}</span>
+{%- endmacro -%}
+
+
+{%- macro _pairs(s) -%}
+{{ _heading(s) }}
+<div class="pairs">
+{%- for pair in s.pairs %}
+  <div class="row"><span class="label">{{ pair.label }}:</span> {{ pair.value }}</div>
+{%- endfor %}
+</div>
+{%- endmacro -%}
+
+
+{%- macro _about(s) -%}
+{{ _heading(s) }}
+<div class="about">
+{%- for para in (s.text or "").split("\n\n") %}{% if para.strip() %}
+  <p>{{ para.strip() }}</p>
+{%- endif %}{% endfor %}
+</div>
+{%- endmacro -%}
+
+
+{%- macro _list(s) -%}
+{{ _heading(s) }}
+{%- if s.text %}<p>{{ s.text }}</p>{% endif -%}
+{%- if s.items %}
+<ul>
+{%- for item in s.items %}
+  <li>{{ item }}</li>
+{%- endfor %}
+</ul>
+{%- endif -%}
+{%- if s.pairs %}{{ _pairs_rows(s) }}{% endif -%}
+{%- endmacro -%}
+
+
+{%- macro _pairs_rows(s) -%}
+<div class="pairs">
+{%- for pair in s.pairs %}
+  <div class="row"><span class="label">{{ pair.label }}:</span> {{ pair.value }}</div>
+{%- endfor %}
+</div>
+{%- endmacro -%}
+
+
+{%- macro _experience(s) -%}
+{{ _heading(s) }}
+{%- for role in s.roles %}
+<div class="role">
+  {# Joined from whatever is present: an education-style entry may have no job
+     title at all, and a leading comma would be the giveaway. #}
+  <div class="role-head">
+    {{- [role.title, role.employer ~ (" " ~ role.employer_note if role.employer_note else ""),
+         role.dates] | map("trim") | select | join(", ") -}}
+  </div>
+  {%- if role.blurb %}
+  <p class="blurb">{{ role.blurb }}</p>
+  {%- endif %}
+  {%- if role.meta %}
+  <div class="pairs meta">
+  {%- for pair in role.meta %}
+    <div class="row"><span class="label">{{ pair.label }}:</span> {{ pair.value }}</div>
+  {%- endfor %}
+  </div>
+  {%- endif %}
+  {%- if role.summary %}
+  <p>{{ role.summary }}</p>
+  {%- endif %}
+  {%- for group in role.bullet_groups %}
+    {%- if group.label %}<div class="group-label">{{ group.label }}</div>{% endif %}
+    {%- if group.bullets %}
+  <ul>
+    {%- for bullet in group.bullets %}
+    <li>{{ bullet.text }}
+      {%- if bullet.children %}
+      <ul>{% for child in bullet.children %}<li>{{ child }}</li>{% endfor %}</ul>
+      {%- endif -%}
+    </li>
+    {%- endfor %}
+  </ul>
+    {%- endif %}
+  {%- endfor %}
+</div>
+{%- endfor %}
+{%- endmacro -%}

@@ -1,0 +1,250 @@
+{#
+  A4 portrait blind CV. Every colour and size is a --cv-* role, filled in by whichever
+  brand is printing (see brand.py); nothing here hard-codes a brand value, and nothing
+  here names a brand.
+
+  Section order comes from the source document. `blocks` has already paired
+  EDUCATION with its band partner, so the template never decides layout policy.
+#}
+{%- import "section.html.j2" as sec with context -%}
+{#- Drawn twice: once in the tfoot to reserve the strip on every page, once as the
+    print-only fixed layer that actually paints it. One definition, so the spacer
+    and the visible footer are the same height by construction. -#}
+{%- macro footer_chrome(ref_code, logo) -%}
+        <hr class="rule">
+        <div class="footer-inner">
+          <span class="ref">{{ ref_code }}</span>
+          <img src="{{ logo }}" alt="">
+          <span class="ref right"></span>
+        </div>
+{%- endmacro -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ cv.display_name }} - {{ cv.headline }}</title>
+<style>
+{{ tokens }}
+
+{% for face in fonts %}
+@font-face {
+  font-family: "{{ face.family }}";
+  font-style: normal;
+  font-weight: {{ face.weight }};
+  font-display: block;
+  src: url({{ face.data_uri }}) format("woff2");
+  unicode-range: {{ face.unicode_range }};
+}
+{% endfor %}
+
+@page {
+  size: A4 portrait;
+  margin: 18mm 16mm 20mm 16mm;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+body {
+  margin: 0;
+  font-family: var(--cv-font-sans);
+  font-size: 9.5pt;
+  line-height: 1.45;
+  color: var(--cv-ink);
+  background: var(--cv-paper);
+}
+
+/* --- repeating chrome ---------------------------------------------------- */
+
+/* The whole document lives in one table because a thead/tfoot repeats on every
+   printed page *and reserves its strip in the flow*, so content can never run
+   under the chrome. Current Chrome does repeat a fixed-position element per page
+   too, but a fixed element reserves nothing — which is why the footer uses both:
+   the tfoot holds the space, a fixed layer paints it at the page edge. */
+.page { width: 100%; border-collapse: collapse; }
+.page thead { display: table-header-group; }
+.page tfoot { display: table-footer-group; }
+.page td, .page th { padding: 0; text-align: left; }
+
+.masthead { padding-bottom: var(--cv-s-3); }
+.masthead h1 {
+  margin: 0;
+  font-size: 18pt;
+  line-height: 1.32;
+  font-weight: 800;
+  letter-spacing: var(--cv-tracking-caps);
+  text-transform: uppercase;
+  color: var(--cv-heading);
+}
+/* The role sits on its own line under the name, not appended to it — the desk
+   reads the two as separate facts. */
+.masthead .headline {
+  margin: 0 0 var(--cv-s-3) 0;
+  font-size: 11pt;
+  line-height: 1.32;
+  font-weight: 600;
+  letter-spacing: var(--cv-tracking-caps);
+  text-transform: uppercase;
+  color: var(--cv-accent);
+}
+.rule { height: 1.5pt; background: var(--cv-rule); border: 0; margin: 0; }
+
+.footer { padding-top: var(--cv-s-4); }
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--cv-s-2);
+}
+.footer img {
+  height: var(--cv-logo-height);
+  width: auto;
+  opacity: var(--cv-logo-opacity);
+  margin: 0 auto;
+}
+.ref {
+  font-size: 7pt;
+  letter-spacing: var(--cv-tracking-caps);
+  color: var(--cv-ink-subtle);
+  min-width: 4em;
+}
+.ref.right { text-align: right; }
+
+/* A tfoot repeats on every page, but Chrome lays it directly under the content
+   rather than at the page edge, so a half-empty last page floats the logo up the
+   sheet — measured at 328pt of drift, which is the middle of an A4. The tfoot
+   therefore keeps holding the strip, which is what stops content running under
+   the footer, and a print-only fixed copy paints it at the same height on every
+   page. Both carry class `footer`, so the two cannot drift apart. */
+.footer-pinned { display: none; }
+
+@media print {
+  .footer { visibility: hidden; }
+  .footer-pinned {
+    display: block;
+    visibility: visible;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+}
+
+/* --- sections ------------------------------------------------------------ */
+
+.body-cell { padding-top: var(--cv-s-4); }
+
+section { margin-bottom: var(--cv-s-5); break-inside: auto; }
+section:last-child { margin-bottom: 0; }
+
+h2 {
+  margin: 0 0 var(--cv-s-2) 0;
+  font-size: 8.5pt;
+  font-weight: 800;
+  letter-spacing: var(--cv-tracking-caps);
+  text-transform: uppercase;
+  color: var(--cv-heading);
+  break-after: avoid;
+}
+/* An inline heading sits on the same line as its content: "SKILLS : a, b, c". */
+h2.inline { display: inline; margin-right: 0.35em; }
+
+p { margin: 0 0 var(--cv-s-2) 0; }
+p:last-child { margin-bottom: 0; }
+.about p { text-align: justify; }
+
+ul { margin: 0; padding-left: 1.1em; }
+li { margin-bottom: 0.15em; }
+li::marker { color: var(--cv-marker); }
+
+/* The band is a bare table, so it misses the `section` bottom margin and the next
+   heading crowds the taller column. Rare while section order came from the source;
+   near-universal now that EDUCATION and LANGUAGES are always adjacent. */
+.band { width: 100%; border-collapse: collapse; margin-bottom: var(--cv-s-5); }
+.band td { vertical-align: top; width: 50%; padding: 0; }
+.band td + td { padding-left: var(--cv-s-5); }
+
+.pairs { margin: 0; }
+.pairs .row { margin-bottom: 0.15em; }
+.pairs .label { font-weight: 700; color: var(--cv-heading); }
+
+.role { margin-bottom: var(--cv-s-3); break-inside: avoid; }
+.role-head {
+  font-weight: 700;
+  color: var(--cv-heading);
+  margin-bottom: 0.1em;
+}
+.role .blurb { font-style: italic; color: var(--cv-ink-subtle); }
+.role .meta .label { font-weight: 700; color: var(--cv-heading); }
+.group-label {
+  font-weight: 700;
+  color: var(--cv-heading);
+  margin: var(--cv-s-2) 0 0.1em 0;
+}
+/* Long role bullet lists must be allowed to break, or a role longer than a page
+   is silently clipped. Only the heading is glued to what follows it. */
+.role ul { break-inside: auto; }
+
+.divider { margin: var(--cv-s-6) 0; }
+
+.facts { margin-bottom: var(--cv-s-4); font-size: 8.5pt; }
+.facts .label {
+  font-weight: 800;
+  letter-spacing: var(--cv-tracking-caps);
+  text-transform: uppercase;
+  color: var(--cv-heading);
+}
+</style>
+</head>
+<body>
+<table class="page">
+  <thead>
+    <tr><th>
+      <div class="masthead">
+        <h1>{{ cv.display_name }}</h1>
+        <p class="headline">{{ cv.headline }}</p>
+        <hr class="rule">
+      </div>
+    </th></tr>
+  </thead>
+  <tfoot>
+    <tr><td>
+      <div class="footer">
+{{ footer_chrome(cv.ref_code, logo) }}
+      </div>
+    </td></tr>
+  </tfoot>
+  <tbody>
+    <tr><td class="body-cell">
+
+{# Location is deliberately absent: it is dropped in `blind()`, not hidden here. #}
+{% if cv.work_authorisation %}
+      <div class="facts">
+        <span class="label">Work status:</span> {{ cv.work_authorisation }}
+      </div>
+{% endif %}
+
+{% for block in blocks %}
+  {% if block.kind == "band" %}
+      <table class="band"><tr>
+        <td>{{ sec.render(block.left) }}</td>
+        <td>{{ sec.render(block.right) }}</td>
+      </tr></table>
+  {% elif block.kind == "divider" %}
+      <hr class="rule divider">
+  {% else %}
+      {{ sec.render(block.section) }}
+  {% endif %}
+{% endfor %}
+
+    </td></tr>
+  </tbody>
+</table>
+{# Print only. The tfoot above reserves the strip; this is what the page shows. #}
+<div class="footer footer-pinned">
+{{ footer_chrome(cv.ref_code, logo) }}
+</div>
+{{ live_editor }}
+</body>
+</html>
